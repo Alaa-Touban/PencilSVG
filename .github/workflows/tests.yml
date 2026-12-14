@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # weekly, to notice when a new macOS changes PencilKit
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sw_vers && swift --version
+      - run: swift test
+      - name: Build for iOS
+        run: xcodebuild -scheme PencilSVG -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
