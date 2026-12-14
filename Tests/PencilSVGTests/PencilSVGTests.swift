@@ -73,7 +73,11 @@ final class PencilSVGTests: XCTestCase {
     }
 
     func testTurnsTighterThanThePen() throws {
-        let curl = stroke { t in (100 + 4 * cos(t * 12) + 60 * t, 100 + 4 * sin(t * 12), 10, 0) }
+        let curl = stroke { t in
+            let x: CGFloat = 100 + 4 * cos(t * 12) + 60 * t
+            let y: CGFloat = 100 + 4 * sin(t * 12)
+            return (x, y, 10, 0)
+        }
         XCTAssertGreaterThan(try overlap([curl]), 0.97)
         let zigzag = stroke(count: 24) { t in
             let step = Int((t * 23).rounded()) // three equal points make a true corner
@@ -83,14 +87,18 @@ final class PencilSVGTests: XCTestCase {
     }
 
     func testSelfCrossingStrokeHasNoHoles() throws {
-        let loops = stroke(count: 120) { t in (100 + 70 * cos(t * 20) * (1 - t / 2), 100 + 70 * sin(t * 20) * (1 - t / 2), 8, 0) }
+        let loops = stroke(count: 120) { t in
+            let radius: CGFloat = 70 * (1 - t / 2)
+            return (100 + radius * cos(t * 20), 100 + radius * sin(t * 20), 8, 0)
+        }
         XCTAssertGreaterThan(try overlap([loops]), 0.97)
     }
 
     func testFountainPenTurnsWithAzimuth() throws {
         guard #available(macOS 14, *) else { throw XCTSkip("needs the fountain pen ink") }
         XCTAssertGreaterThan(try overlap([stroke(.fountainPen) { t in
-            (100 + 60 * cos(t * 2 * .pi), 100 + 60 * sin(t * 2 * .pi), 8, t * 2)
+            let angle: CGFloat = t * 2 * .pi
+            return (100 + 60 * cos(angle), 100 + 60 * sin(angle), 8, t * 2)
         }]), 0.95)
     }
 
@@ -119,7 +127,10 @@ final class PencilSVGTests: XCTestCase {
     func testTexturedInksAreClose() throws {
         var types: [PKInk.InkType] = [.pencil, .marker]
         if #available(macOS 14, *) { types += [.watercolor, .crayon] }
-        if #available(macOS 26, *) { types.append(.reed) }
+        // By name, so this also compiles with an SDK older than the reed pen.
+        if #available(macOS 26, *), let reed = PKInk.InkType(rawValue: "com.apple.ink.reedcalligraphy") {
+            types.append(reed)
+        }
         for type in types {
             let score = try overlap([stroke(type) { self.wave($0, size: 12) }], threshold: 60)
             print("\(type.rawValue): \(score)")
