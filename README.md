@@ -1,5 +1,7 @@
 # PencilSVG
 
+[![Tests](https://github.com/Alaa-Touban/PencilSVG/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alaa-Touban/PencilSVG/actions/workflows/tests.yml)
+
 Turn Apple Pencil drawings (`PKDrawing`) into SVG that looks like what PencilKit drew.
 
 ![The same drawing rendered by PencilKit and as SVG](Examples/comparison.png)
@@ -56,8 +58,8 @@ The tests draw the same strokes with PencilKit and from the SVG, then compare
 pixels. On a wavy test stroke, pen, monoline and fountain pen overlap by 98% or
 more. Using the stored size as the width gives only 64% to 83% for the pen.
 
-Apple doesn't document these numbers. They were measured on macOS 27.2 and could
-change in another release. If the tests fail on your system, please open an issue.
+Apple doesn't document these numbers. They were measured on macOS 27.2, and the
+tests also pass on macOS 15 and 26, but another release could change them. If the tests fail on your system, please open an issue.
 
 ## Limits
 
@@ -76,7 +78,8 @@ change in another release. If the tests fail on your system, please open an issu
 swift test
 ```
 
-The pixel tests need a Mac.
+The pixel tests need a Mac. They also run on GitHub for every push and pull
+request, and once a week.
 
 ## Licence
 
